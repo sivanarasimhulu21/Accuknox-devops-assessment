@@ -5,7 +5,7 @@ Minikube, served over TLS and delivered by GitHub Actions.
 
     push to main -> GitHub-hosted runner: build image, push to GHCR
                  -> self-hosted runner: deploy to Minikube
-    HTTPS client -> Traefik Ingress (TLS) -> Service :80 -> 2 Pods :4499
+    HTTPS client -> NGINX Ingress (TLS) -> Service :80 -> 2 Pods :4499
 
 ## Layout
 | Path | Purpose |
@@ -24,11 +24,11 @@ Register a self-hosted runner with the label `wisecow`, then push to `main`.
 Ubuntu's fortune and cowsay live in `/usr/games`, which the Dockerfile adds to `PATH`.
 
 ## Verify TLS
-    kubectl port-forward -n kube-system svc/traefik 8443:443
+    kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8443:443
     curl --cacert tls/wisecow.crt https://wisecow.local:8443
 
 The certificate is self-signed (local environment). Its private key is not committed.
-Traefik is used because the community ingress-nginx controller has been retired.
+ingress-nginx is retired; it is used here only for a local demo.
 
 ## Health scripts
     python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
@@ -41,3 +41,4 @@ because the repository is public.
 
 ## Evidence
 See `screenshots/`.
+

@@ -4,3 +4,7 @@ tls/
 *.log
 .venv/
 response
+__pycache__/
+*.py[cod]
+*.log
+tls/

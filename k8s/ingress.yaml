@@ -4,7 +4,7 @@ metadata:
   name: wisecow
   namespace: wisecow
 spec:
-  ingressClassName: traefik
+  ingressClassName: nginx
   tls:
     - hosts: [wisecow.local]
       secretName: wisecow-tls
@@ -18,3 +18,4 @@ spec:
               service:
                 name: wisecow
                 port: {number: 80}
+

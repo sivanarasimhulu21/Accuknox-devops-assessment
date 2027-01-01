@@ -2,6 +2,7 @@
 """Check CPU, memory, disk and processes; alert when a threshold is exceeded."""
 import argparse
 import logging
+import os
 import sys
 import time
 
@@ -32,7 +33,7 @@ def main():
     metrics = [
         ("CPU %", psutil.cpu_percent(interval=1), args.cpu),
         ("Memory %", psutil.virtual_memory().percent, args.memory),
-        ("Disk % (/)", psutil.disk_usage("/").percent, args.disk),
+        ("Disk % (/)", psutil.disk_usage(os.environ.get("SystemDrive", "C:") + os.sep if sys.platform == "win32" else "/").percent, args.disk),
         ("Process count", len(procs), args.processes),
     ]
     alerts = 0
@@ -49,7 +50,7 @@ def main():
             usage.append((proc.cpu_percent(), proc.pid, proc.info["name"]))
         except psutil.Error:
             pass
-    for cpu, pid, name in sorted(usage, reverse=True)[:5]:
+    for cpu, pid, name in sorted((u for u in usage if u[1] != 0), reverse=True)[:5]:
         logging.info("Top process: pid=%s name=%s cpu=%.1f%%", pid, name, cpu)
     zombies = sum(1 for x in procs if x.info["status"] == psutil.STATUS_ZOMBIE)
     logging.info("Zombie processes: %s", zombies)
@@ -59,3 +60,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
