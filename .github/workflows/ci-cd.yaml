@@ -21,3 +21,6 @@
           kubectl rollout status deployment/wisecow -n wisecow --timeout=180s
 
           kubectl get pods,svc,ingress -n wisecow
+
+
+
