@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wisecow
+  namespace: wisecow
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: wisecow}
+  template:
+    metadata:
+      labels: {app: wisecow}
+    spec:
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: wisecow
+          image: wisecow:local   # replaced by the CI/CD pipeline
+          ports:
+            - containerPort: 4499
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            tcpSocket: {port: 4499}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: 4499}
+            initialDelaySeconds: 10
+            periodSeconds: 20
